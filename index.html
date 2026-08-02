@@ -92,8 +92,8 @@
         /* ===== ИКОНКА / КАРТИНКА СТАТУСА ===== */
         .status-icon-wrap {
             position: relative;
-            width: 130px;
-            height: 130px;
+            width: 180px;
+            height: 180px;
             margin: 0 auto 20px;
             display: flex;
             align-items: center;
@@ -108,18 +108,13 @@
             transform: scale(0.8);
         }
         .status-image {
-            width: 96px;
-            height: 96px;
+            width: 150px;
+            height: 150px;
             object-fit: contain;
             display: block;
             position: relative;
             z-index: 2;
-            animation: iconIdle 3s ease-in-out infinite;
             transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.4s ease, opacity 0.4s ease;
-        }
-        @keyframes iconIdle {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-6px); }
         }
         /* Мигание прозрачности во время сканирования/опознавания */
         .status-image.breathing {
@@ -132,8 +127,8 @@
 
         /* Кастомная SVG-галочка вместо эмодзи */
         .status-check {
-            width: 96px;
-            height: 96px;
+            width: 150px;
+            height: 150px;
             position: relative;
             z-index: 2;
             animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -171,8 +166,8 @@
 
         /* Крестик отказа (в тон теме, вместо эмодзи ⛔) */
         .status-cross {
-            width: 96px;
-            height: 96px;
+            width: 150px;
+            height: 150px;
             position: relative;
             z-index: 2;
             animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -276,10 +271,17 @@
             font-weight: 700;
             border-radius: 50px;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
             transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, background-position 0.6s ease, opacity 0.3s ease;
             box-shadow: 0 4px 20px rgba(236,217,79,0.25);
             margin-top: 20px;
             touch-action: manipulation;
+        }
+        #scanBtn .btn-icon {
+            color: #1a1208;
+            flex-shrink: 0;
         }
         #scanBtn:hover:not(:disabled) {
             transform: translateY(-2px);
@@ -420,7 +422,14 @@
                 <div class="employee-id" id="empId">—</div>
             </div>
 
-            <button id="scanBtn">🔍 Начать сканирование</button>
+            <button id="scanBtn">
+                <svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M12 2a10 10 0 0 1 0 20"></path>
+                    <path d="M12 6a6 6 0 0 1 0 12"></path>
+                    <path d="M12 10a2 2 0 0 1 0 4"></path>
+                </svg>
+                Начать сканирование
+            </button>
 
             <div class="log" id="log"></div>
         </div>
@@ -506,10 +515,22 @@
 
         // ============= ЛОГГЕР =============
         function addLog(msg) {
-            logEl.classList.add('active');
             logEl.innerHTML += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
             logEl.scrollTop = logEl.scrollHeight;
         }
+
+        // Скрытое открытие лога: 5 нажатий на картинку white.png подряд
+        let logTapCount = 0;
+        let logTapTimer = null;
+        document.getElementById('iconWrap').addEventListener('click', () => {
+            logTapCount++;
+            clearTimeout(logTapTimer);
+            logTapTimer = setTimeout(() => { logTapCount = 0; }, 1500); // сброс счётчика, если паузы между тапами
+            if (logTapCount >= 5) {
+                logTapCount = 0;
+                logEl.classList.toggle('active');
+            }
+        });
 
         // ============= СБРОС СОСТОЯНИЯ (возврат к готовности без перезагрузки) =============
         function resetState() {
@@ -663,20 +684,6 @@
         } else {
             addLog('✅ NFC готов к работе');
         }
-
-        // ============= ДЕМО-РЕЖИМ (для теста без NFC) =============
-        // Раскомментируй для теста на компьютере:
-        
-        // Имитация сканирования по двойному клику на картинку
-        document.getElementById('iconWrap').addEventListener('dblclick', () => {
-            const demoId = "04:90:6C:A2:3B:14:80:00"; // ID из БД
-            if (!isScanning) {
-                isScanning = true;
-                scanBtn.disabled = true;
-                showVerification(demoId).then(() => { scanBtn.disabled = false; });
-            }
-        });
-        
     </script>
 </body>
 </html>
